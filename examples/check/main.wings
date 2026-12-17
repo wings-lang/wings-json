@@ -1,0 +1,12 @@
+import "@data" { project, integer, text, str_field, int_field }
+
+actor Main {
+  on check -> bool {
+    let input = json::object().set("name", json::str("alice")).set("id", json::int(9))
+    if str_field(input, "id") != null || int_field(input, "name") != null || str_field(input, "absent") != null { return false }
+    if text(input.set("name", json::str("é")), "name", 1) != null { return false }
+    let output = project(input, ["id"]) else { return false }
+    let id = integer(output, "id", 1, 9) else { return false }
+    id == 9 && output.len() == 1 && text(input, "name", 4) == null && integer(input, "id", 1, 8) == null
+  }
+}
